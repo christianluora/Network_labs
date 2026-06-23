@@ -1,0 +1,109 @@
+==RUNNING CONFIG==
+interface Loopback0
+ ip address 192.168.1.2 255.255.255.0
+!
+interface Loopback1
+ ip address 203.0.113.1 255.255.255.0
+!
+interface Loopback2
+ ip address 4.4.4.4 255.255.255.255
+!
+interface FastEthernet0/0
+ ip address 10.1.1.2 255.255.255.252
+ ip ospf network point-to-point
+ duplex half
+!
+interface FastEthernet1/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+!
+router ospf 1
+ router-id 4.4.4.4
+ log-adjacency-changes
+ redistribute connected subnets route-map RM-EXTERNAL
+ network 4.4.4.4 0.0.0.0 area 1
+ network 10.1.1.0 0.0.0.3 area 1
+ network 192.168.1.0 0.0.0.255 area 1
+
+==OSPF NEIGHBORS==
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           0   FULL/  -        00:00:31    10.1.1.1        FastEthernet0/0
+
+==OSPF DATABASE==
+           OSPF Router with ID (4.4.4.4) (Process ID 1)
+
+                Router Link States (Area 1)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+1.1.1.1         1.1.1.1         1552        0x80000003 0x009067 2
+3.3.3.3         3.3.3.3         1519        0x80000003 0x0035DA 6
+4.4.4.4         4.4.4.4         1491        0x80000003 0x00EA52 4
+
+                Summary Net Link States (Area 1)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+1.1.1.1         1.1.1.1         1552        0x80000002 0x0045ED
+2.2.2.2         1.1.1.1         1552        0x80000002 0x00210D
+5.5.5.5         1.1.1.1         1552        0x80000002 0x00A080
+6.6.6.6         1.1.1.1         1552        0x80000002 0x007C9F
+9.9.9.9         1.1.1.1         1552        0x80000002 0x00DD34
+10.0.0.0        1.1.1.1         1552        0x80000002 0x00DE51
+10.2.0.0        1.1.1.1         1552        0x80000002 0x00D05C
+10.2.1.0        1.1.1.1         1552        0x80000002 0x00CF5B
+10.3.0.0        1.1.1.1         1552        0x80000002 0x00BA72
+10.10.0.0       1.1.1.1         1552        0x80000002 0x00829F
+172.16.0.0      1.1.1.1         1552        0x80000002 0x00F288
+
+                Type-5 AS External Link States
+
+Link ID         ADV Router      Age         Seq#       Checksum Tag
+203.0.113.0     4.4.4.4         1492        0x80000002 0x00341E 0
+
+==ROUTING TABLE(ospf routes)==
+   1.0.0.0/32 is subnetted, 1 subnets
+O IA    1.1.1.1 [110/3] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     2.0.0.0/32 is subnetted, 1 subnets
+O IA    2.2.2.2 [110/4] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     3.0.0.0/32 is subnetted, 1 subnets
+O       3.3.3.3 [110/2] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     5.0.0.0/32 is subnetted, 1 subnets
+O IA    5.5.5.5 [110/5] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     6.0.0.0/32 is subnetted, 1 subnets
+O IA    6.6.6.6 [110/6] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     172.16.0.0/22 is subnetted, 1 subnets
+O IA    172.16.0.0 [110/5] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     9.0.0.0/32 is subnetted, 1 subnets
+O IA    9.9.9.9 [110/4] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     10.0.0.0/8 is variably subnetted, 7 subnets, 2 masks
+O IA    10.10.0.0/24 [110/4] via 10.1.1.1, 00:58:54, FastEthernet0/0
+O IA    10.2.0.0/30 [110/4] via 10.1.1.1, 00:58:54, FastEthernet0/0
+O IA    10.3.0.0/30 [110/3] via 10.1.1.1, 00:58:54, FastEthernet0/0
+O IA    10.2.1.0/30 [110/5] via 10.1.1.1, 00:58:54, FastEthernet0/0
+O IA    10.0.0.0/30 [110/3] via 10.1.1.1, 00:58:54, FastEthernet0/0
+O       10.1.0.0/30 [110/2] via 10.1.1.1, 00:58:54, FastEthernet0/0
+     192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+O       192.168.1.1/32 [110/2] via 10.1.1.1, 00:58:54, FastEthernet0/0
+
+==INTERFACE BRIEF==
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0/0            10.1.1.2        YES NVRAM  up                    up
+FastEthernet1/0            unassigned      YES NVRAM  administratively down down
+FastEthernet1/1            unassigned      YES NVRAM  administratively down down
+Loopback0                  192.168.1.2     YES NVRAM  up                    up
+Loopback1                  203.0.113.1     YES NVRAM  up                    up
+Loopback2                  4.4.4.4         YES NVRAM  up                    up
+
+==OSPF INTERFACE BRIEF==
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo2          1     1               4.4.4.4/32         1     LOOP  0/0
+Lo0          1     1               192.168.1.2/24     1     LOOP  0/0
+Fa0/0        1     1               10.1.1.2/30        1     P2P   1/1

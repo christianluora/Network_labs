@@ -1,0 +1,108 @@
+==RUNNING CONFIG ==
+interface Loopback0
+ ip address 6.6.6.6 255.255.255.255
+!
+interface Loopback1
+ ip address 172.16.2.1 255.255.255.0
+!
+interface FastEthernet0/0
+ ip address 10.2.1.2 255.255.255.252
+ ip ospf network point-to-point
+ duplex half
+!
+interface FastEthernet1/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+!
+router ospf 1
+ router-id 6.6.6.6
+ log-adjacency-changes
+ network 6.6.6.6 0.0.0.0 area 2
+ network 10.2.1.0 0.0.0.3 area 2
+ network 172.16.2.0 0.0.0.255 area 2
+
+==OSPF NEIGHBORS==
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+5.5.5.5           0   FULL/  -        00:00:36    10.2.1.1        FastEthernet0/0
+
+==OSPF DATABASE==
+                Router Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+2.2.2.2         2.2.2.2         574         0x80000004 0x00A63E 2
+5.5.5.5         5.5.5.5         524         0x80000003 0x003064 6
+6.6.6.6         6.6.6.6         450         0x80000004 0x00794F 4
+
+                Summary Net Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+1.1.1.1         2.2.2.2         574         0x80000003 0x002FFD
+2.2.2.2         2.2.2.2         574         0x80000003 0x00F633
+3.3.3.3         2.2.2.2         574         0x80000003 0x00DC47
+4.4.4.4         2.2.2.2         574         0x80000003 0x00B866
+9.9.9.9         2.2.2.2         574         0x80000003 0x00C744
+10.0.0.0        2.2.2.2         574         0x80000003 0x00BE6C
+10.1.0.0        2.2.2.2         574         0x80000003 0x00BC6C
+10.1.1.0        2.2.2.2         574         0x80000003 0x00BB6B
+10.3.0.0        2.2.2.2         574         0x80000003 0x00A482
+10.10.0.0       2.2.2.2         574         0x80000003 0x006CAF
+192.168.0.0     2.2.2.2         574         0x80000003 0x00A623
+
+                Summary ASB Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+4.4.4.4         2.2.2.2         575         0x80000003 0x00A07E
+
+                Type-5 AS External Link States
+
+Link ID         ADV Router      Age         Seq#       Checksum Tag
+203.0.113.0     4.4.4.4         548         0x80000003 0x00321F 0
+
+==ROUTING TABLE(OSPF routes)==
+     1.0.0.0/32 is subnetted, 1 subnets
+O IA    1.1.1.1 [110/4] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O E2 203.0.113.0/24 [110/20] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     2.0.0.0/32 is subnetted, 1 subnets
+O IA    2.2.2.2 [110/3] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     3.0.0.0/32 is subnetted, 1 subnets
+O IA    3.3.3.3 [110/5] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     4.0.0.0/32 is subnetted, 1 subnets
+O IA    4.4.4.4 [110/6] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     5.0.0.0/32 is subnetted, 1 subnets
+O       5.5.5.5 [110/2] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     172.16.0.0/16 is variably subnetted, 2 subnets, 2 masks
+O       172.16.1.1/32 [110/2] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     9.0.0.0/32 is subnetted, 1 subnets
+O IA    9.9.9.9 [110/5] via 10.2.1.1, 01:15:44, FastEthernet0/0
+     10.0.0.0/8 is variably subnetted, 7 subnets, 2 masks
+O IA    10.10.0.0/24 [110/5] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O       10.2.0.0/30 [110/2] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O IA    10.3.0.0/30 [110/4] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O IA    10.1.1.0/30 [110/5] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O IA    10.0.0.0/30 [110/3] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O IA    10.1.0.0/30 [110/4] via 10.2.1.1, 01:15:44, FastEthernet0/0
+O IA 192.168.0.0/22 [110/5] via 10.2.1.1, 01:15:44, FastEthernet0/0
+
+==INTERFACE BRIEF==
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0/0            10.2.1.2        YES NVRAM  up                    up
+FastEthernet1/0            unassigned      YES NVRAM  administratively down down
+FastEthernet1/1            unassigned      YES NVRAM  administratively down down
+Loopback0                  6.6.6.6         YES NVRAM  up                    up
+Loopback1                  172.16.2.1      YES NVRAM  up                    up
+
+
+==OSPF INTERFACE BRIEF==
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          1     2               6.6.6.6/32         1     LOOP  0/0
+Lo1          1     2               172.16.2.1/24      1     LOOP  0/0
+Fa0/0        1     2               10.2.1.2/30        1     P2P   1/1

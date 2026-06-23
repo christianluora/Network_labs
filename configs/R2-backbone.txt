@@ -1,0 +1,136 @@
+== RUNNING CONFIG ==
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+!
+interface FastEthernet0/0
+ ip address 10.0.0.2 255.255.255.252
+ ip ospf network point-to-point
+ duplex half
+!
+interface FastEthernet1/0
+ ip address 10.2.0.1 255.255.255.252
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+!
+router ospf 1
+ router-id 2.2.2.2
+ log-adjacency-changes
+ area 2 range 172.16.0.0 255.255.252.0
+ network 2.2.2.2 0.0.0.0 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.2.0.0 0.0.0.3 area 2
+
+==OSPF NEIGHBORS ==
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           0   FULL/  -        00:00:32    10.0.0.1        FastEthernet0/0
+5.5.5.5           0   FULL/  -        00:00:33    10.2.0.2        FastEthernet1/0
+
+==OSPF DATABASE==
+          OSPF Router with ID (2.2.2.2) (Process ID 1)
+
+                Router Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+1.1.1.1         1.1.1.1         204         0x80000003 0x004F99 3
+2.2.2.2         2.2.2.2         140         0x80000003 0x00ECF2 3
+
+                Summary Net Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+3.3.3.3         1.1.1.1         204         0x80000002 0x00F237
+4.4.4.4         1.1.1.1         204         0x80000002 0x00CE56
+5.5.5.5         2.2.2.2         140         0x80000002 0x0078A5
+6.6.6.6         2.2.2.2         140         0x80000002 0x0054C4
+9.9.9.9         1.1.1.1         204         0x80000002 0x00DD34
+10.1.0.0        1.1.1.1         204         0x80000002 0x00D25C
+10.1.1.0        1.1.1.1         204         0x80000002 0x00D15B
+10.2.0.0        2.2.2.2         140         0x80000002 0x00A881
+10.2.1.0        2.2.2.2         140         0x80000002 0x00A780
+10.3.0.0        1.1.1.1         204         0x80000002 0x00BA72
+10.10.0.0       1.1.1.1         204         0x80000002 0x00829F
+172.16.0.0      2.2.2.2         140         0x80000002 0x00CAAD
+192.168.0.0     1.1.1.1         205         0x80000002 0x00BC13
+
+                Summary ASB Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+4.4.4.4         1.1.1.1         206         0x80000002 0x00B66E
+
+                Router Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+2.2.2.2         2.2.2.2         143         0x80000003 0x00A83D 2
+5.5.5.5         5.5.5.5         185         0x80000002 0x003263 6
+6.6.6.6         6.6.6.6         141         0x80000003 0x007B4E 4
+
+                Summary Net Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+1.1.1.1         2.2.2.2         145         0x80000002 0x0031FC
+2.2.2.2         2.2.2.2         145         0x80000002 0x00F832
+3.3.3.3         2.2.2.2         145         0x80000002 0x00DE46
+4.4.4.4         2.2.2.2         145         0x80000002 0x00BA65
+9.9.9.9         2.2.2.2         145         0x80000002 0x00C943
+10.0.0.0        2.2.2.2         145         0x80000002 0x00C06B
+10.1.0.0        2.2.2.2         145         0x80000002 0x00BE6B
+10.1.1.0        2.2.2.2         146         0x80000002 0x00BD6A
+10.3.0.0        2.2.2.2         146         0x80000002 0x00A681
+10.10.0.0       2.2.2.2         146         0x80000002 0x006EAE
+192.168.0.0     2.2.2.2         146         0x80000002 0x00A822
+
+                Summary ASB Link States (Area 2)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+4.4.4.4         2.2.2.2         146         0x80000002 0x00A27D
+
+                Type-5 AS External Link States
+
+Link ID         ADV Router      Age         Seq#       Checksum Tag
+203.0.113.0     4.4.4.4         143         0x80000002 0x00341E 0
+
+==ROUTING TABLE==
+   1.0.0.0/32 is subnetted, 1 subnets
+O       1.1.1.1 [110/2] via 10.0.0.1, 00:37:10, FastEthernet0/0
+O E2 203.0.113.0/24 [110/20] via 10.0.0.1, 00:37:10, FastEthernet0/0
+     3.0.0.0/32 is subnetted, 1 subnets
+O IA    3.3.3.3 [110/3] via 10.0.0.1, 00:37:10, FastEthernet0/0
+     4.0.0.0/32 is subnetted, 1 subnets
+O IA    4.4.4.4 [110/4] via 10.0.0.1, 00:37:10, FastEthernet0/0
+     5.0.0.0/32 is subnetted, 1 subnets
+O       5.5.5.5 [110/2] via 10.2.0.2, 00:37:10, FastEthernet1/0
+     6.0.0.0/32 is subnetted, 1 subnets
+O       6.6.6.6 [110/3] via 10.2.0.2, 00:37:10, FastEthernet1/0
+     172.16.0.0/16 is variably subnetted, 3 subnets, 2 masks
+O       172.16.1.1/32 [110/2] via 10.2.0.2, 00:37:10, FastEthernet1/0
+O       172.16.0.0/22 is a summary, 00:37:10, Null0
+O       172.16.2.1/32 [110/3] via 10.2.0.2, 00:37:10, FastEthernet1/0
+     9.0.0.0/32 is subnetted, 1 subnets
+O IA    9.9.9.9 [110/3] via 10.0.0.1, 00:37:10, FastEthernet0/0
+     10.0.0.0/8 is variably subnetted, 7 subnets, 2 masks
+O IA    10.10.0.0/24 [110/3] via 10.0.0.1, 00:37:10, FastEthernet0/0
+O IA    10.3.0.0/30 [110/2] via 10.0.0.1, 00:37:10, FastEthernet0/0
+O       10.2.1.0/30 [110/2] via 10.2.0.2, 00:37:10, FastEthernet1/0
+O IA    10.1.1.0/30 [110/3] via 10.0.0.1, 00:37:10, FastEthernet0/0
+O IA    10.1.0.0/30 [110/2] via 10.0.0.1, 00:37:10, FastEthernet0/0
+O IA 192.168.0.0/22 [110/3] via 10.0.0.1, 00:37:11, FastEthernet0/0
+
+==INTERFACE BRIEF==
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0/0            10.0.0.2        YES NVRAM  up                    up
+FastEthernet1/0            10.2.0.1        YES NVRAM  up                    up
+FastEthernet1/1            unassigned      YES NVRAM  administratively down down
+Loopback0                  2.2.2.2         YES NVRAM  up                    up
+
+==OSPF INTERFACE BRIEF==
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          1     0               2.2.2.2/32         1     LOOP  0/0
+Fa0/0        1     0               10.0.0.2/30        1     P2P   1/1
+Fa1/0        1     2               10.2.0.1/30        1     P2P   1/1
