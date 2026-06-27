@@ -1,0 +1,228 @@
+# Advanced BGP ISP Lab – Phase 1–6 Challenges
+
+## Overview
+
+This document accompanies the **Advanced BGP ISP Lab** and presents the challenges encountered throughout the first six phases. Each phase introduces a real-world ISP scenario together with implementation tasks and conceptual questions. The goal is not only to configure BGP but also to understand why service providers implement routing policies in a particular way.
+
+---
+
+# Phase 1 – Prefix Filtering
+
+## Scenario
+
+Customer A accidentally advertises the following prefixes:
+
+```
+0.0.0.0/0
+8.8.8.0/24
+192.168.1.0/24
+10.10.0.0/16
+10.11.0.0/16
+10.12.0.0/16
+```
+
+Your ISP policy is to accept **only**:
+
+```
+10.10.0.0/16
+10.11.0.0/16
+10.12.0.0/16
+```
+
+## Tasks
+
+* Create an IP prefix-list named **CUST-A-IN**.
+* Create a route-map named **CUSTOMER-A-IN**.
+* Apply the policy inbound on Customer A's BGP session.
+* Verify that unauthorized prefixes are rejected.
+
+## Questions
+
+1. Why use a route-map instead of applying the prefix-list directly?
+2. What happens if Customer A advertises 500 prefixes?
+3. How do service providers protect themselves against excessive route advertisements?
+4. When should summarization be used instead of listing individual prefixes?
+
+---
+
+# Phase 2 – AS Path Filtering
+
+## Scenario
+
+Customer B belongs to **AS65200**.
+
+The ISP policy should accept routes only when the originating AS is exactly **65200**.
+
+## Tasks
+
+* Create an AS Path access list.
+* Match it within a route-map.
+* Apply the route-map inbound.
+* Verify that only routes from AS65200 are accepted.
+
+## Questions
+
+1. Why is the regular expression ***65200*** preferred over simply **65200**?
+2. What is the purpose of an AS Path access list?
+3. Why isn't a standard IP access list suitable for matching AS numbers?
+4. How does AS Path filtering improve ISP security?
+
+---
+
+# Phase 3 – Local Preference
+
+## Scenario
+
+Customer A purchases a Premium Transit service.
+
+Customer B purchases a Standard Transit service.
+
+Traffic should always prefer Customer A whenever multiple exit paths exist.
+
+## Tasks
+
+* Create inbound route-maps.
+* Modify the Local Preference attribute.
+* Verify BGP path selection.
+
+## Questions
+
+1. Why is Local Preference modified on inbound routes?
+2. Which Local Preference value is preferred?
+3. Which routers inside the AS receive the modified Local Preference?
+4. How do you verify that Local Preference influenced the selected path?
+
+---
+
+# Phase 4 – MED Manipulation
+
+## Scenario
+
+AS65300 connects to a Transit ISP using multiple exit points.
+
+The goal is to influence which edge router the Transit ISP uses to enter AS65300.
+
+## Tasks
+
+* Create separate route-maps.
+* Assign different MED values.
+* Advertise routes toward the Transit ISP.
+* Verify the advertised MED values.
+
+## Questions
+
+1. When does BGP compare MED values?
+2. When is MED ignored?
+3. Why didn't MED behave as expected in the original topology?
+4. What topology changes are required to demonstrate MED correctly?
+
+---
+
+# Phase 5 – Community Tagging
+
+## Scenario
+
+Customer A purchases **Premium Transit**.
+
+Customer B purchases **Backup Transit**.
+
+The ISP uses BGP communities to automate routing decisions.
+
+Communities:
+
+```
+Customer A -> 65100:100
+Customer B -> 65200:200
+```
+
+## Tasks
+
+* Create inbound route-maps.
+* Tag Customer A routes with **65100:100**.
+* Tag Customer B routes with **65200:200**.
+* Create community-lists.
+* Match communities.
+* Modify Local Preference according to the community value.
+* Verify the assigned communities.
+
+## Questions
+
+1. Why are communities assigned on inbound routes?
+2. Why is Local Preference modified in a separate policy?
+3. Why is a soft reset often required after changing BGP policies?
+4. How do communities simplify policy management in large service providers?
+5. Why were communities initially displayed as large decimal numbers instead of the familiar **ASN:VALUE** format?
+
+---
+
+# Phase 6 – Conditional Advertisement
+
+## Scenario
+
+Customer B owns a backup connection.
+
+Advertise:
+
+```
+172.16.0.0/16
+```
+
+**ONLY IF**
+
+```
+8.8.8.0/24
+```
+
+is no longer present.
+
+This simulates a backup advertisement when the primary path fails.
+
+## Tasks
+
+* Create the required prefix-lists.
+* Create an Advertise Map.
+* Create an Exist Map.
+* Apply Conditional Advertisement toward the Transit ISP.
+* Verify the operation.
+
+## Questions
+
+1. Why is **8.8.8.0/24** used as the trigger?
+2. Which router should own the conditional advertisement policy?
+3. Why is the policy applied toward the Transit ISP rather than toward the customer?
+4. What happens when the trigger prefix disappears?
+5. Which verification commands prove that conditional advertisement is working?
+
+---
+
+# Final Troubleshooting Challenge
+
+Throughout the implementation, several unexpected behaviours were encountered. Investigate each of the following before reviewing the solution.
+
+## Investigation Questions
+
+1. Why did the Route Reflector initially report **"no best path"**?
+2. Why couldn't PE1 initially learn the **8.8.8.0/24** prefix?
+3. Why was **next-hop-self** required on the EDGE router?
+4. Why did PE1 need to be configured as a Route Reflector client?
+5. Why were BGP communities displayed as decimal values instead of **ASN:VALUE**?
+6. Why did some BGP routes appear in the BGP table but remain inaccessible?
+
+---
+
+# Learning Objectives
+
+By completing these six phases, you should be able to:
+
+* Design and implement ISP-style BGP policies.
+* Protect an ISP using Prefix Lists and AS Path filtering.
+* Influence outbound traffic using Local Preference.
+* Influence inbound traffic using MED.
+* Automate routing decisions using BGP Communities.
+* Configure Conditional Advertisement for backup routing scenarios.
+* Understand the interaction between OSPF, iBGP, Route Reflectors, and eBGP.
+* Troubleshoot common BGP control-plane issues encountered in service provider environments.
+
+---
+
+**Next Phase:** Advanced BGP Design – Production ISP Topology Redesign.
