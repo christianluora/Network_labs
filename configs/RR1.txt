@@ -1,0 +1,172 @@
+========================
+RR1(AS65300)
+RR1-Route Reflector
+Router-ID:1.1.1.1
+========================
+
+========================
+RUNNING-CONFIG
+=========================
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!
+interface FastEthernet0/0
+ ip address 10.0.0.9 255.255.255.252
+ ip ospf network point-to-point
+ duplex half
+!
+interface FastEthernet1/0
+ ip address 10.0.0.1 255.255.255.252
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/1
+ ip address 10.0.0.17 255.255.255.252
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+!
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface Loopback0
+ network 1.1.1.1 0.0.0.0 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.0.0.8 0.0.0.3 area 0
+ network 10.0.0.16 0.0.0.3 area 0
+!
+router bgp 65300
+ no synchronization
+ bgp router-id 1.1.1.1
+ bgp log-neighbor-changes
+ neighbor 2.2.2.2 remote-as 65300
+ neighbor 2.2.2.2 update-source Loopback0
+ neighbor 11.11.11.11 remote-as 65300
+ neighbor 11.11.11.11 update-source Loopback0
+ neighbor 11.11.11.11 route-reflector-client
+ neighbor 33.33.33.33 remote-as 65300
+ neighbor 33.33.33.33 update-source Loopback0
+ neighbor 33.33.33.33 route-reflector-client
+ no auto-summary
+
+=========================
+OSPF NEIGHBORS
+=========================
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           0   FULL/  -        00:00:32    10.0.0.18       FastEthernet1/1
+11.11.11.11       0   FULL/  -        00:00:30    10.0.0.10       FastEthernet0/0
+33.33.33.33       0   FULL/  -        00:00:39    10.0.0.2        FastEthernet1/0
+
+=========================
+OSPF DATABASE
+=========================
+            OSPF Router with ID (1.1.1.1) (Process ID 1)
+
+                Router Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+1.1.1.1         1.1.1.1         1952        0x80000054 0x0070E2 7
+2.2.2.2         2.2.2.2         2004        0x80000053 0x003407 7
+11.11.11.11     11.11.11.11     1824        0x80000054 0x005669 5
+33.33.33.33     33.33.33.33     157         0x80000056 0x006D67 5
+
+=========================
+BGP NEIGHBORS
+=========================
+BGP neighbor is 2.2.2.2,  remote AS 65300, internal link, BGP version 4
+
+=========================
+BGP SUMMARY
+=========================
+Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+2.2.2.2         4 65300    2794    2794       23    0    0 1d22h           5
+11.11.11.11     4 65300    2800    2797       23    0    0 11:17:50        5
+33.33.33.33     4 65300    2803    2802       23    0    0 1d02h           7
+
+==========================
+BGP TABLE
+==========================
+
+   Network          Next Hop            Metric LocPrf Weight Path
+* i1.1.1.0/24       11.11.11.11              0    100      0 65400 i
+*>i                 11.11.11.11              0    100      0 65400 i
+* i8.8.8.0/24       11.11.11.11              0    100      0 65400 i
+*>i                 11.11.11.11              0    100      0 65400 i
+* i9.9.9.0/24       11.11.11.11              0    100      0 65400 i
+*>i                 11.11.11.11              0    100      0 65400 i
+* i10.10.0.0/16     192.168.10.2             0    100      0 65100 i
+* i10.11.0.0/16     192.168.10.2             0    100      0 65100 i
+* i10.12.0.0/16     192.168.10.2             0    100      0 65100 i
+* i10.13.0.0/16     192.168.10.2             0    100      0 65100 i
+* i20.20.20.0/24    11.11.11.11              0    100      0 65400 i
+*>i                 11.11.11.11              0    100      0 65400 i
+* i30.30.30.0/24    11.11.11.11              0    100      0 65400 i
+*>i                 11.11.11.11              0    100      0 65400 i
+* i172.16.0.0       192.168.20.2             0    100      0 65200 i
+* i172.17.0.0       192.168.20.2             0    100      0 65200 i
+* i172.18.0.0       192.168.20.2             0    100      0 65200 i
+
+==========================
+ROUTING TABLE
+==========================
+
+     1.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C       1.1.1.1/32 is directly connected, Loopback0
+B       1.1.1.0/24 [200/0] via 11.11.11.11, 11:09:23
+     2.0.0.0/32 is subnetted, 1 subnets
+O       2.2.2.2 [110/2] via 10.0.0.18, 1d22h, FastEthernet1/1
+     33.0.0.0/32 is subnetted, 1 subnets
+O       33.33.33.33 [110/2] via 10.0.0.2, 1d22h, FastEthernet1/0
+     20.0.0.0/24 is subnetted, 1 subnets
+B       20.20.20.0 [200/0] via 11.11.11.11, 11:09:23
+     8.0.0.0/24 is subnetted, 1 subnets
+B       8.8.8.0 [200/0] via 11.11.11.11, 11:09:23
+     9.0.0.0/24 is subnetted, 1 subnets
+B       9.9.9.0 [200/0] via 11.11.11.11, 11:09:23
+     10.0.0.0/30 is subnetted, 5 subnets
+C       10.0.0.8 is directly connected, FastEthernet0/0
+O       10.0.0.12 [110/2] via 10.0.0.18, 1d22h, FastEthernet1/1
+                  [110/2] via 10.0.0.10, 1d22h, FastEthernet0/0
+C       10.0.0.0 is directly connected, FastEthernet1/0
+O       10.0.0.4 [110/2] via 10.0.0.18, 1d22h, FastEthernet1/1
+                 [110/2] via 10.0.0.2, 1d22h, FastEthernet1/0
+C       10.0.0.16 is directly connected, FastEthernet1/1
+     11.0.0.0/32 is subnetted, 1 subnets
+O       11.11.11.11 [110/2] via 10.0.0.10, 1d22h, FastEthernet0/0
+     30.0.0.0/24 is subnetted, 1 subnets
+B       30.30.30.0 [200/0] via 11.11.11.11, 11:09:28
+
+==========================
+ADVERTISED ROUTES
+==========================
+RR1#show ip bgp neighbors 11.11.11.11 advertised-routes
+BGP table version is 23, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+   Network          Next Hop            Metric LocPrf Weight Path
+*>i1.1.1.0/24       11.11.11.11              0    100      0 65400 i
+*>i8.8.8.0/24       11.11.11.11              0    100      0 65400 i
+*>i9.9.9.0/24       11.11.11.11              0    100      0 65400 i
+*>i20.20.20.0/24    11.11.11.11              0    100      0 65400 i
+*>i30.30.30.0/24    11.11.11.11              0    100      0 65400 i
+
+Total number of prefixes 5
+RR1#show ip bgp neighbors 33.33.33.33 advertised-routes
+BGP table version is 23, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+   Network          Next Hop            Metric LocPrf Weight Path
+*>i1.1.1.0/24       11.11.11.11              0    100      0 65400 i
+*>i8.8.8.0/24       11.11.11.11              0    100      0 65400 i
+*>i9.9.9.0/24       11.11.11.11              0    100      0 65400 i
+*>i20.20.20.0/24    11.11.11.11              0    100      0 65400 i
+*>i30.30.30.0/24    11.11.11.11              0    100      0 65400 i
+
+Total number of prefixes 5
